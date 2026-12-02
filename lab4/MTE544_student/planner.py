@@ -34,8 +34,9 @@ class planner:
         # TODO PART 5 Create the cost-map, the laser_sig is 
         # the standard deviation for the gausiian for which
         # the mean is located on the occupant grid. 
-        # cost > 0.8 (treated as wall by A*) within ~0.67*laser_sig of an obstacle,
-        # so 0.3 gives ~0.2 m clearance (TurtleBot 4 radius ~0.17 m)
+        
+        # Create a mapManipulator object to handle the map and generate the likelihood field for A* planning. 
+        # The laser_sig parameter controls the spread of the Gaussian used to create the cost map, affecting how close the robot can get to obstacles.
         self.m_utilites=mapManipulator(laser_sig=0.4)
             
         self.costMap=self.m_utilites.make_likelihood_field()
@@ -61,55 +62,17 @@ class planner:
 
         # TODO PART 5 convert the cell pixels into the cartesian coordinates
 
+        # Store the path as a list of [x, y] coordinates in meters by converting the cell indices back to Cartesian coordinates using the mapManipulator's cell_2_position method.
         Path = list(map(self.m_utilites.cell_2_position, pathCells))
 
 
 
         # TODO PART 5 return the path as list of [x,y]
+        
+        # Return the path as a list of [x, y] coordinates in meters, which can be used for trajectory planning and navigation.
         return [[x, y] for x, y in Path]
 
 
-
-
-def generate_test_map(basename, res=0.05, origin=(-1.0, -1.0)):
-    """
-    Write a synthetic map (basename.pgm + basename.yaml) in the same format
-    map_saver_cli produces: a 6 m x 4 m room with an inner wall that has a
-    doorway near the top, plus a box obstacle. Free = 254, occupied = 0.
-    """
-    import os
-    os.makedirs(os.path.dirname(basename) or ".", exist_ok=True)
-
-    width, height = int(6.0 / res), int(4.0 / res)        # 120 x 80 pixels
-    img = np.full((height, width), 254, dtype=np.uint8)   # rows = image y (top = 0)
-
-    img[:2, :] = 0; img[-2:, :] = 0                       # outer walls
-    img[:, :2] = 0; img[:, -2:] = 0
-
-    def col(x): return int(round((x - origin[0]) / res))
-    def row(y): return int(round(height - (y - origin[1]) / res))
-
-    # inner wall at x = 2.0 m, with a doorway between y = 1.8 m and y = 2.6 m
-    img[:, col(2.0):col(2.0) + 2] = 0
-    img[row(2.6):row(1.8), col(2.0):col(2.0) + 2] = 254
-
-    # box obstacle from (0.8, -0.2) to (1.4, 0.6)
-    img[row(0.6):row(-0.2), col(0.8):col(1.4)] = 0
-
-    with open(basename + ".pgm", "wb") as f:
-        f.write(f"P5\n{width} {height}\n255\n".encode())
-        f.write(img.tobytes())
-
-    with open(basename + ".yaml", "w") as f:
-        f.write(f"image: {os.path.basename(basename)}.pgm\n"
-                f"mode: trinary\n"
-                f"resolution: {res:.6f}\n"
-                f"origin: [{origin[0]:.6f}, {origin[1]:.6f}, 0.000000]\n"
-                f"negate: 0\n"
-                f"occupied_thresh: 0.65\n"
-                f"free_thresh: 0.25\n")
-
-    print(f"generated test map: {basename}.pgm / .yaml")
 
 
 if __name__=="__main__":
@@ -118,25 +81,23 @@ if __name__=="__main__":
     # search algorithm regardless of the ros2 hassles
     #
     # examples:
-    #   python3 planner.py --generate                         # synthetic map, default start/goal
     #   python3 planner.py --map room --start 0 0 --goal 2 1  # your real map (metres)
 
+
+    # Test code
+
+    
     import argparse
     import time
     import matplotlib.pyplot as plt
 
     parser = argparse.ArgumentParser(description="offline test of the A* trajectory planner")
     parser.add_argument("--map", type=str, default="room", help="map name/path (with or without .yaml)")
-    parser.add_argument("--generate", action="store_true", help="generate and use a synthetic test map")
     parser.add_argument("--start", type=float, nargs=2, default=[0.0, 0.0], metavar=("X", "Y"), help="start in metres")
     parser.add_argument("--goal", type=float, nargs=2, default=[4.0, 0.0], metavar=("X", "Y"), help="goal in metres")
     parser.add_argument("--out", type=str, default="planner_test.png", help="where to save the figure")
     parser.add_argument("--no-show", action="store_true", help="only save the figure, don't open a window")
     args = parser.parse_args()
-
-    if args.generate:
-        args.map = "generated_map/room"
-        generate_test_map(args.map)
 
     # mapManipulator is a ROS node, so rclpy has to be initialized (nothing is spun or published)
     rclpy.init()

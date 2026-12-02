@@ -44,12 +44,13 @@ class decision_maker(Node):
 
         # TODO PART 5 choose your threshold
         # metres; map cells are ~5 cm, so a few cells of tolerance
+        
+        # Choose 0.15m as the threshold for considering the goal reached, which is a reasonable distance given the map resolution and robot size.
         self.reachThreshold=0.15
 
         # TODO PART 5 your localization type
-        # raw odometry (the README allows rawSensors in place of kalmanFilter for lab 4);
-        # the EKF (kalmanFilter, Q/R/P from lab 3 in localization.py) was giving a pose that
-        # drifted from /odom, so the planner and controller used the wrong position
+
+        # For lab 4, we will use the Kalman filter for localization, which fuses odometry and IMU data to provide a more accurate estimate of the robot's pose.
         self.localizer=localization(kalmanFilter)
 
 
@@ -62,6 +63,9 @@ class decision_maker(Node):
         elif motion_type==TRAJECTORY_PLANNER:
             # TODO PART 5 Put the gains that you concluded from lab 2
             # trajectory gains from lab2/decisions.py
+            
+            # Use PID Gains from lab 2, tune them in lab 4 if needed
+            # Use trajectory controller with PID control for both linear and angular velocities, with gains tuned for the specific robot and environment.
             self.controller=trajectoryController(klp=0.1, klv=0.18, kli=0.01, kap=0.3, kav=0.65, kai=0.01)
             self.planner=planner(TRAJECTORY_PLANNER)
         

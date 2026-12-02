@@ -74,6 +74,9 @@ class localization(Node):
             # TODO PART 5 Put the Q and R matrices
             # that you conclude from lab Three
             # values from lab3/localization.py
+            
+            # Q, R, P are the process noise covariance, measurement noise covariance, and initial state covariance matrices for the Kalman filter. These matrices should be tuned based on the system dynamics and sensor characteristics to achieve optimal state estimation.
+            # Take from lab3 but tune if needed for lab4
             Q=1.0 * np.eye(6)   # process noise covariance (6 states: x, y, th, w, v, vdot)
             R=0.25 * np.eye(4)    # measurement noise covariance (4 meas: v, w, ax, ay)
             P=0.01 * np.eye(6)   # initial state covariance

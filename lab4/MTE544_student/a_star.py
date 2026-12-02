@@ -71,13 +71,17 @@ def search(maze, start, end, heuristic_euclidean=True):
 
     # TODO PART 4 Create start and end node with initized values for g, h and f
     # Use None as parent if not defined
+    
+    # Create start and end node with initialized values for g, h, and f
     start_node = Node(None, tuple(start))
     end_node = Node(None, tuple(end))
 
+    # Set the g, h, and f values for the start and end nodes
     start_node.g = 0       # cost from start Node
     start_node.h = heuristic(start_node, end_node, heuristic_euclidean)  # heuristic estimated cost to end Node
     start_node.f = start_node.g + start_node.h
 
+    # Set the g, h, and f values for the end node
     end_node.g = float('inf')       # set a large value if not defined
     end_node.h = heuristic(end_node, end_node, heuristic_euclidean)       # heuristic estimated cost to end Node
     end_node.f = end_node.g + end_node.h
@@ -100,6 +104,8 @@ def search(maze, start, end, heuristic_euclidean=True):
 
     # TODO PART 4 what squares do we search . serarch movement is left-right-top-bottom
     # (4 or 8 movements) from every positon
+    
+    # 8-connected moves (4 straight + 4 diagonal), used for both the Euclidean and Manhattan heuristics
     move = [[-1, 0],   # go up
             [0, -1],   # go left
             [1, 0],    # go down
@@ -127,6 +133,8 @@ def search(maze, start, end, heuristic_euclidean=True):
                 d) else move the child to yet_to_visit dict
     """
     # TODO PART 4 find maze has got how many rows and columns
+    
+    # Compute the number of rows and columns in the maze   
     no_rows, no_columns = np.shape(maze)
 
     # Loop until you find the end
@@ -165,10 +173,14 @@ def search(maze, start, end, heuristic_euclidean=True):
         for new_position in move:
 
             # TODO PART 4 Get node position
+
+            # Calculate the new node position based on the current node's position and the movement direction
             node_position = (current_node.position[0] + new_position[0],
                              current_node.position[1] + new_position[1])
 
             # TODO PART 4 Make sure within range (check if within maze boundary)
+
+            # Check if the new node position is within the boundaries of the map
             if (node_position[0] < 0 or node_position[0] >= no_rows or
                     node_position[1] < 0 or node_position[1] >= no_columns):
                 continue
@@ -188,11 +200,16 @@ def search(maze, start, end, heuristic_euclidean=True):
         for child in children:
 
             # TODO PART 4 Child is on the visited dict (use get method to check if child is in visited dict, if not found then default value is False)
+            
+            # Check if the child node has already been visited
             if visited_dict.get(child.position, False):
                 continue
 
             # TODO PART 4 Create the f, g, and h values
             # step cost: 1 for straight moves, sqrt(2) for diagonal moves
+
+            # Calculate the g, h, and f values for the child node by taking into account the current node's g value and the step cost to reach the child node.
+            # The heuristic is calculated based on the chosen method (Euclidean or Manhattan).
             dx = child.position[0] - current_node.position[0]
             dy = child.position[1] - current_node.position[1]
             step_cost = sqrt(2) if (dx != 0 and dy != 0) else 1
